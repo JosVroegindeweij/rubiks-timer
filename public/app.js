@@ -745,11 +745,11 @@ $('train-slow').onclick = () => {
 // ---------- learn mode (2-look sets) ----------
 // Teaches one case at a time. Each case moves up a level when it goes well and back down when it doesn't:
 // 1 guided (the moves shown, step by step), 2 from memory, 3 recognise it from a random angle, 4 learned (spaced review).
-// A new case is only added while no case is at the from-memory level and fewer than MAX_LEARNING cases are still being
-// learned (from memory or recognize), so each case gets drilled on its own first. A session covers the
+// A new case is only added while fewer than MAX_LEARNING cases are still being learned (from memory or recognize).
+// A session covers the
 // current set or, with "OLL + PLL", both 2-look sets mixed. Progress is kept per set (so both views share it), on this device.
 const LEVEL_NAME = ['New', 'Guided', 'From memory', 'Recognize', 'Learned'];
-const GUIDED_REPS = 3, RECALL_STREAK = 4, RECOGNIZE_STREAK = 3, MAX_LEARNING = 2;
+const GUIDED_REPS = 3, RECALL_STREAK = 2, RECOGNIZE_STREAK = 3, MAX_LEARNING = 2;
 const AUF = ['', 'U', 'U2', "U'"];
 const SET_SHORT = { oll2: 'OLL', pll2: 'PLL' };
 let learnOn = localStorage.getItem('train-learn') === '1';
@@ -792,8 +792,8 @@ function pickLesson(want = null) {
   if (!it) it = all.find((x) => lvOf(x) === 1);
   if (!it) {
     const fresh = all.find((x) => !lvOf(x));
-    const busy = all.filter((x) => lvOf(x) === 2 || lvOf(x) === 3);
-    if (fresh && !busy.some((x) => lvOf(x) === 2) && busy.length < MAX_LEARNING) { it = fresh; startCase(it, 1); }
+    const busy = all.filter((x) => lvOf(x) === 2 || lvOf(x) === 3).length;
+    if (fresh && busy < MAX_LEARNING) { it = fresh; startCase(it, 1); }
   }
   if (!it) {
     const seen = all.filter((x) => lvOf(x) >= 2), pool = seen.length > 1 ? seen.filter((x) => keyOf(x) !== learnLast) : seen;
@@ -921,10 +921,10 @@ function renderLearn() {
     <details class="card ln-how"${started ? '' : ' open'}><summary>How learning works</summary>
       <p>${sets.map((s) => esc(LEARN[s].intro)).join(' ')} You learn one case at a time:</p>
       <ol><li><b>Guided.</b> The moves are shown, step by step on a cube. You do it ${GUIDED_REPS} times.</li>
-        <li><b>From memory.</b> The moves are hidden; you can still peek. You do it ${RECALL_STREAK} times in a row.</li>
+        <li><b>From memory.</b> The moves are hidden; you can still peek.</li>
         <li><b>Recognize.</b> The case comes at a random angle without its name. Pick which one it is, then solve it.</li>
         <li><b>Learned.</b> It comes back now and then so you don't forget it.</li></ol>
-      <p>A new case is added once the current one is past the from-memory step, and at most ${MAX_LEARNING} cases are being learned at once. Mistakes send a case back a step, which is how it's meant to work.
+      <p>At most ${MAX_LEARNING} cases are being learned at once: a new case is only added once one of them is learned. Mistakes send a case back a step, which is how it's meant to work.
         ${learnBoth ? 'OLL and PLL cases take turns; progress is shared with the OLL-only and PLL-only sessions.' : ''}</p>
     </details>
     <div class="card ln-step">
